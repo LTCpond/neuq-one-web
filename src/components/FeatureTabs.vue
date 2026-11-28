@@ -8,7 +8,7 @@ interface Tab {
   description: string
 }
 
-const props = defineProps<{ tabs: readonly Tab[]; embedded?: boolean }>()
+const props = defineProps<{ tabs: readonly Tab[] }>()
 const selected = ref(props.tabs[0].id)
 const tablist = ref<HTMLElement | null>(null)
 
@@ -64,7 +64,7 @@ function handleTabKeys(event: KeyboardEvent, index: number) {
     tabindex="0"
   >
     <div class="feature-panel__copy">
-      <component :is="embedded ? 'h3' : 'h2'">{{ tab.title }}</component>
+      <h3>{{ tab.title }}</h3>
       <p>{{ tab.description }}</p>
     </div>
     <slot :tab="tab"></slot>

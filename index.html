@@ -5,11 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#fa4437" />
     <meta name="description" content="NEUQ One 是面向东北大学秦皇岛分校学生的非官方校园工具。集中查看课表、成绩、考试安排和常用校园服务。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:site_name" content="NEUQ One" />
+    <meta property="og:title" content="NEUQ One | 校园日程，自己掌握" />
+    <meta property="og:description" content="集中查看课表、成绩、考试安排和常用校园服务。面向东北大学秦皇岛分校学生的非官方 Android App。" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" href="%BASE_URL%app-icon.png" />
+    <link rel="preload" as="font" type="font/woff2" href="/node_modules/@fontsource/archivo-black/files/archivo-black-latin-400-normal.woff2" crossorigin />
+    <link rel="preload" as="image" imagesrcset="/src/assets/campus-print-640.webp 640w, /src/assets/campus-print.webp 1440w"
+      imagesizes="(max-width: 740px) 92vw, (max-width: 1584px) 50vw, 800px" fetchpriority="high" />
     <title>NEUQ One | 校园日程，自己掌握</title>
   </head>
   <body>
     <div id="app"></div>
+    <noscript>请启用 JavaScript 查看 NEUQ One 官网，或前往 <a href="https://github.com/LTCpond/neuq-one/releases">GitHub Releases</a> 下载。</noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

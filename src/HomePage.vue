@@ -1,18 +1,26 @@
 <script setup lang="ts">
+import { computed, onMounted, shallowRef } from 'vue'
+import campusPhoto from './assets/campus-print.webp'
+import campusPhotoSmall from './assets/campus-print-640.webp'
 import SchedulePreview from './components/SchedulePreview.vue'
+import DownloadSection from './components/DownloadSection.vue'
 import FeaturePageView from './FeaturePage.vue'
-import { featurePages, repository, version } from './site'
+import { channelLabels } from './releases/manifest'
+import { loadVersions, type VersionState } from './releases/version-service'
+import { features, repository } from './site'
 
-const release = `${repository}/releases/tag/${version}`
-const downloads = [
-  { arch: 'arm64-v8a', description: '大多数 Android 手机' },
-  { arch: 'armeabi-v7a', description: '32 位 ARM 设备' },
-  { arch: 'x86_64', description: 'x86-64 设备或模拟器' },
-]
+const version = shallowRef<VersionState>({ status: 'loading', releases: [] })
+const recommended = computed(() => version.value.releases[0])
 
-function downloadUrl(architecture: string) {
-  return `https://download.neuq.one/releases/${version}/neuq-one-${version}-${architecture}.apk`
-}
+onMounted(async () => {
+  version.value = await loadVersions({
+    storage: {
+      getItem: key => window.localStorage.getItem(key),
+      setItem: (key, value) => window.localStorage.setItem(key, value),
+    },
+    onCached: releases => { version.value = { status: 'loading', releases } },
+  })
+})
 </script>
 
 <template>
@@ -36,11 +44,16 @@ function downloadUrl(architecture: string) {
 
       <div class="hero__art">
         <div class="hero__edition">
-          <span>ANDROID 公测</span>
-          <span>{{ version }}</span>
+          <span>ANDROID<span v-if="recommended"> · {{ channelLabels[recommended.channel] }}</span></span>
+          <span>{{ recommended?.tag ?? '下载' }}</span>
         </div>
         <div class="hero__photo">
-          <img src="./assets/campus-print.webp" alt="" fetchpriority="high" width="1440" height="960" />
+          <img
+            :src="campusPhoto"
+            :srcset="`${campusPhotoSmall} 640w, ${campusPhoto} 1440w`"
+            sizes="(max-width: 740px) 92vw, (max-width: 1584px) 50vw, 800px"
+            alt="" fetchpriority="high" width="1440" height="960"
+          />
         </div>
         <div class="hero__paper" aria-hidden="true">
           <SchedulePreview compact />
@@ -50,7 +63,7 @@ function downloadUrl(architecture: string) {
     </div>
   </section>
 
-  <FeaturePageView v-for="(_, key) in featurePages" :key="key" :page="key" embedded />
+  <FeaturePageView v-for="(_, key) in features" :key="key" :feature="key" />
 
   <section id="security" class="security" aria-labelledby="security-title">
     <div class="shell security__layout">
@@ -81,27 +94,5 @@ function downloadUrl(architecture: string) {
     </div>
   </section>
 
-  <section id="download" class="download" aria-labelledby="download-title">
-    <div class="shell download__layout">
-      <div class="section-lead">
-        <p class="eyebrow section-lead__label"><span class="mark" aria-hidden="true"></span>{{ version }} / 公开测试</p>
-        <h2 id="download-title">下载<br />Android 版</h2>
-        <p class="download__note">安装后，可使用学校统一身份认证账号连接教务。</p>
-      </div>
-      <div class="download__options">
-        <ul>
-          <li v-for="item in downloads" :key="item.arch">
-            <a :href="downloadUrl(item.arch)" :aria-label="'下载 ' + item.arch + ' APK'">
-              <div>
-                <strong>{{ item.arch }}</strong>
-                <span>{{ item.description }}</span>
-              </div>
-              <span class="download__file">APK</span>
-            </a>
-          </li>
-        </ul>
-        <a class="text-link" :href="release">查看 GitHub 发布说明</a>
-      </div>
-    </div>
-  </section>
+  <DownloadSection :version="version" />
 </template>

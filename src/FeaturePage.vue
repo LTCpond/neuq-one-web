@@ -2,26 +2,24 @@
 import { onMounted, onUnmounted, ref } from 'vue'
 import FeatureTabs from './components/FeatureTabs.vue'
 import SchedulePreview from './components/SchedulePreview.vue'
-import { featurePages, type FeaturePage } from './site'
+import { features, type Feature } from './site'
 
-const props = defineProps<{ page: FeaturePage; embedded?: boolean }>()
+const { feature } = defineProps<{ feature: Feature }>()
 const panel = ref<HTMLElement | null>(null)
 let observer: IntersectionObserver | undefined
 
 onMounted(() => {
   const target = panel.value
-  if (!props.embedded || !target || !('IntersectionObserver' in window) ||
+  if (!target || !('IntersectionObserver' in window) ||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     return
   }
 
-  const revealInset = Math.min(160, Math.round(window.innerHeight / 4))
-  target.dataset.reveal = 'pending'
   observer = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return
-    target.dataset.reveal = 'shown'
+    if (!target.contains(document.activeElement)) target.dataset.reveal = 'shown'
     observer?.disconnect()
-  }, { rootMargin: `0px 0px -${revealInset}px 0px` })
+  })
   observer.observe(target)
 })
 
@@ -50,7 +48,7 @@ const featureTabs = {
       id: 'exams',
       label: '考试安排',
       title: '考什么，在哪考？',
-      description: '手动记录考试时间和地点，支持同步到周课表。可在课表设置中调整是否显示考试。',
+      description: '手动记录考试时间和地点，在周课表中查看考试和课程冲突。可在课表设置中调整是否显示考试。',
     },
   ],
   services: [
@@ -63,8 +61,8 @@ const featureTabs = {
     {
       id: 'campus-card',
       label: '校园卡',
-      title: '余额、充值、付款码。',
-      description: '通过学校统一身份认证查询校园卡余额，前往校方页面办理充值，也可出示校园卡付款二维码。',
+      title: '查余额，办充值。',
+      description: '通过学校统一身份认证查询校园卡余额，并在校方页面办理充值。',
     },
     {
       id: 'campus-mail',
@@ -100,33 +98,33 @@ const messages = [
 
 <template>
   <section
-    :id="page"
+    :id="feature"
     class="detail-page"
-    :class="['detail-page--' + page, { 'detail-page--embedded': embedded }]"
-    :aria-labelledby="page + '-title'"
+    :class="'detail-page--' + feature"
+    :aria-labelledby="feature + '-title'"
   >
     <div class="shell detail-page__layout">
       <div class="detail-page__lead">
-        <p class="eyebrow"><span class="mark" aria-hidden="true"></span>NEUQ ONE / {{ featurePages[page].english }}</p>
-        <component :is="embedded ? 'h2' : 'h1'" :id="page + '-title'">
-          <template v-if="page === 'services'">校园<br />服务</template>
-          <template v-else>{{ featurePages[page].label }}</template>
-        </component>
-        <p>{{ featurePages[page].intro }}</p>
+        <p class="eyebrow"><span class="mark" aria-hidden="true"></span>NEUQ ONE / {{ features[feature].english }}</p>
+        <h2 :id="feature + '-title'">
+          <template v-if="feature === 'services'">校园<br />服务</template>
+          <template v-else>{{ features[feature].label }}</template>
+        </h2>
+        <p>{{ features[feature].intro }}</p>
       </div>
 
-      <div v-if="page === 'timetable'" ref="panel" class="detail-page__body" @focusin="finishEntrance" @animationend.self="finishEntrance">
+      <div v-if="feature === 'timetable'" ref="panel" class="detail-page__body" @focusin="finishEntrance" @animationend.self="finishEntrance">
         <SchedulePreview />
         <dl class="timetable-details">
           <div><dt>12 个节次</dt><dd>按学校作息时间显示周课表，可以编辑本机课表。</dd></div>
           <div><dt>课程提醒</dt><dd>可在上课前 5、10、15 或 30 分钟提醒。</dd></div>
           <div><dt>日历导出</dt><dd>导出 ICS 文件，在常用日历里查看课程。</dd></div>
-          <div><dt>桌面小组件</dt><dd>在 Android 桌面查看今日课表或周课表。可在 App 内的「我的 → 桌面小组件」预览。</dd></div>
+          <div><dt>桌面小组件</dt><dd>在 Android 桌面查看今日课表、周课表或考试倒计时。可在「我的 → 桌面小组件」预览。</dd></div>
         </dl>
       </div>
 
       <div v-else ref="panel" class="detail-page__body" @focusin="finishEntrance" @animationend.self="finishEntrance">
-        <FeatureTabs :tabs="featureTabs[page]" :embedded="embedded" v-slot="{ tab }">
+        <FeatureTabs :tabs="featureTabs[feature]" v-slot="{ tab }">
           <div class="sample">
             <div class="sample__bar">
               <strong>{{ tab.label }}</strong>
@@ -196,7 +194,7 @@ const messages = [
             </ul>
           </div>
           <div v-if="tab.id === 'campus-card'" class="feature-panel__footer">
-            <small>不支持「扫一扫」，该功能依赖微信。</small>
+            <small>扫一扫请在微信「东秦校园卡」小程序内使用。</small>
             <a
               class="text-link"
               href="https://xxhb.neuq.edu.cn/info/1018/2223.htm"

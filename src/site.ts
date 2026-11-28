@@ -1,7 +1,7 @@
 export const repository = 'https://github.com/LTCpond/neuq-one'
-export const version = 'v0.1.2'
+export const releasesPage = repository + '/releases'
 
-export const featurePages = {
+export const features = {
   timetable: {
     label: '课表',
     english: 'TIMETABLE',
@@ -19,9 +19,4 @@ export const featurePages = {
   },
 } as const
 
-export type FeaturePage = keyof typeof featurePages
-export type Page = 'home' | FeaturePage
-
-export function pageFrom(value: string | undefined): Page {
-  return value && Object.hasOwn(featurePages, value) ? value as FeaturePage : 'home'
-}
+export type Feature = keyof typeof features

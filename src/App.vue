@@ -1,15 +1,8 @@
 <script setup lang="ts">
-import FeaturePageView from './FeaturePage.vue'
 import HomePage from './HomePage.vue'
-import { featurePages, repository, type Page } from './site'
-
-const props = defineProps<{ page: Page }>()
+import { features, repository } from './site'
 
 const appIcon = import.meta.env.BASE_URL + 'app-icon.png'
-
-function homeSection(id: string) {
-  return (props.page === 'home' ? '' : './') + '#' + id
-}
 </script>
 
 <template>
@@ -17,26 +10,25 @@ function homeSection(id: string) {
 
   <header class="masthead">
     <div class="shell masthead__inner">
-      <a class="brand" href="./" aria-label="NEUQ One 首页" :aria-current="page === 'home' ? 'page' : undefined">
+      <a class="brand" href="./" aria-label="NEUQ One 首页" aria-current="page">
         <img :src="appIcon" alt="" width="34" height="34" />
         <span>NEUQ ONE</span>
       </a>
       <nav class="main-nav" aria-label="主导航">
         <a
-          v-for="(feature, key) in featurePages"
+          v-for="(feature, key) in features"
           :key="key"
-          :href="homeSection(key)"
+          :href="'#' + key"
         >{{ feature.label }}</a>
-        <a :href="homeSection('security')">数据安全</a>
-        <a :href="homeSection('download')">下载</a>
+        <a href="#security">数据安全</a>
+        <a href="#download">下载</a>
       </nav>
       <a class="source-link" :href="repository">GitHub</a>
     </div>
   </header>
 
   <main id="main" tabindex="-1">
-    <HomePage v-if="page === 'home'" />
-    <FeaturePageView v-else :page="page" />
+    <HomePage />
   </main>
 
   <footer class="site-footer">

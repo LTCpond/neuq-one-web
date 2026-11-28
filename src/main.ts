@@ -1,8 +1,9 @@
-import '@fontsource/archivo-black/latin-400.css'
 import { createApp } from 'vue'
 import App from './App.vue'
-import { pageFrom } from './site'
 import './style.css'
 
-const root = document.querySelector<HTMLElement>('#app')!
-createApp(App, { page: pageFrom(root.dataset.page) }).mount(root)
+createApp(App).mount('#app')
+
+// Deep links can be loaded before Vue mounts their targets.
+const anchor = window.location.hash.slice(1)
+document.getElementById(anchor)?.scrollIntoView({ behavior: 'instant' })
