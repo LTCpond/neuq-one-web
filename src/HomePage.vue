@@ -87,7 +87,7 @@ onMounted(async () => {
           </div>
         </dl>
         <div class="security__links">
-          <a class="text-link" :href="repository + '#隐私与许可'">项目隐私说明</a>
+          <a class="text-link" href="https://github.com/LTCpond/neuq-one-web#官网隐私说明">项目隐私说明</a>
           <a class="text-link" :href="repository + '/blob/main/SECURITY.md'">报告安全问题</a>
         </div>
       </div>

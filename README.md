@@ -2,6 +2,10 @@
 
 NEUQ One 是面向东北大学秦皇岛分校学生的非官方校园工具。本站以 Vue 3、TypeScript 和 Vite 构建，提供 App 功能预览及 Android 下载。课表、学业与校园服务预览使用站内标注的演示数据。学校账号和教务业务在 App 内处理。
 
+## 官网隐私说明
+
+官网使用 Cloudflare Web Analytics 统计页面访问量和加载性能。统计不使用 Cookie、用户标识或设备指纹追踪访客，与 App 内的学校账号、个人课表、成绩和考试安排无关。[Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/about/) · [App 隐私说明](https://github.com/LTCpond/neuq-one#隐私与免责声明)
+
 ## 本地开发
 
 使用 Node.js 22 LTS（至少 22.13）及 npm。
